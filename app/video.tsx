@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     fontSize: 26,
     fontWeight: 'bold',
     marginBottom: 30,
-    color: '#fff',  // Changed text color to white for contrast
+    color: '#fff',  
   },
   button: {
     backgroundColor: '#4f46e5',
