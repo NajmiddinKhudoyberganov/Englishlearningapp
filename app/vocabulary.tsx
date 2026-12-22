@@ -1,3 +1,4 @@
+import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View, Text, TextInput, FlatList, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -30,7 +31,8 @@ export default function Vocabulary() {
   const { c } = useTheme();
   const { favorites, toggleFavorite } = useProgress();
   const [query, setQuery] = useState('');
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const params = useLocalSearchParams<{ favorites?: string }>();
+  const [onlyFavorites, setOnlyFavorites] = useState(params.favorites === '1');
   const [found, setFound] = useState<{ query: string; entry: DictionaryEntry } | null>(null);
 
   const [level, setLevel] = useState<string | null>(null);

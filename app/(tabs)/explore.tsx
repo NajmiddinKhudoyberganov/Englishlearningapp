@@ -1,4 +1,6 @@
-import { View, Text, StyleSheet } from 'react-native';
+import dictionary from '../../components/dictionary.json';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { router } from 'expo-router';
 import { useProgress } from '../../components/progress';
 import { useTheme } from '../../components/theme';
 import { words } from '../../components/words';
@@ -8,7 +10,7 @@ export default function ProfileScreen() {
   const { known, favorites, best } = useProgress();
 
   const stats = [
-    { label: "O'rganilgan so'zlar", value: `${known.length} / ${words.length}` },
+    { label: "O'rganilgan so'zlar", value: `${known.length} / ${words.length + dictionary.length}` },
     { label: "Sevimli so'zlar", value: `${favorites.length}` },
     { label: 'Eng yaxshi test natijasi', value: `${best} / 10` },
   ];
@@ -21,10 +23,15 @@ export default function ProfileScreen() {
       <Text style={[styles.name, { color: c.text }]}>Najmiddin Khudoyberganov</Text>
 
       {stats.map((s) => (
-        <View key={s.label} style={[styles.row, { backgroundColor: c.card }]}>
+        <Pressable
+          key={s.label}
+          disabled={s.label !== "Sevimli so'zlar"}
+          onPress={() => router.push({ pathname: '/vocabulary', params: { favorites: '1' } })}
+          style={[styles.row, { backgroundColor: c.card }]}
+        >
           <Text style={{ color: c.muted }}>{s.label}</Text>
-          <Text style={[styles.value, { color: c.text }]}>{s.value}</Text>
-        </View>
+          <Text style={[styles.value, { color: c.text }]}>{s.value}{s.label === "Sevimli so'zlar" ? '  ›' : ''}</Text>
+        </Pressable>
       ))}
     </View>
   );
