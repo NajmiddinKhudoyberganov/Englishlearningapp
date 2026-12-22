@@ -5,7 +5,7 @@ const none: string[] = [];
 export function useProgress() {
   const [favorites, setFavorites] = useStored<string[]>('favorites', none);
   const [known, setKnown] = useStored<string[]>('known', none);
-  const [best, setBest] = useStored('bestScore', 0);
+  const [best, setBest] = useStored('bestPercent', 0);
 
   return {
     favorites,

@@ -42,7 +42,7 @@ function Game({ level }: { level: string | null }) {
   };
 
   const next = () => {
-    if (index === total - 1) saveScore(score);
+    if (index === total - 1) saveScore(Math.round((score / total) * 100));
     setPicked(null);
     setIndex((i) => i + 1);
   };
@@ -69,7 +69,7 @@ function Game({ level }: { level: string | null }) {
     return (
       <View style={[styles.done, { backgroundColor: c.bg }]}>
         <Text style={[styles.title, { color: c.text }]}>Natija: {score} / {total}</Text>
-        <Text style={{ color: c.muted, marginBottom: 24 }}>Eng yaxshi natija: {best}</Text>
+        <Text style={{ color: c.muted, marginBottom: 24 }}>Eng yaxshi natija: {best}%</Text>
         <Pressable onPress={() => restart()} style={[styles.next, { backgroundColor: c.primary }]}>
           <Text style={styles.nextText}>Yana bir marta</Text>
         </Pressable>

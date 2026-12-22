@@ -86,7 +86,7 @@ export default function ProfileScreen() {
           <Text style={{ color: c.muted }}>Sevimli so'zlar ›</Text>
         </Pressable>
         <View style={[styles.card, styles.half, { backgroundColor: c.card }]}>
-          <Text style={[styles.number, { color: c.text }]}>{best} / 10</Text>
+          <Text style={[styles.number, { color: c.text }]}>{best}%</Text>
           <Text style={{ color: c.muted }}>Eng yaxshi test</Text>
         </View>
       </View>
