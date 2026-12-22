@@ -9,6 +9,8 @@ import { useTheme } from '../components/theme';
 import { speak } from '../components/utils';
 import { words } from '../components/words';
 import dictionary from '../components/dictionary.json';
+// Ta'riflar: WordNet 3.1, Copyright Princeton University
+import definitions from '../components/definitions.json';
 
 const levelKeys = ['beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'];
 const levelNames = ['Beginner', 'Elementary', 'Pre-Int', 'Upper-Int', 'Advanced'];
@@ -50,7 +52,18 @@ export default function Vocabulary() {
       (!level || w.level === level) &&
       (normalize(w.english).includes(q) || normalize(w.uzbek).includes(q))
   );
-  const entry = found && found.query === q ? found.entry : null;
+  const online = found && found.query === q ? found.entry : null;
+  // Internetdan topilmasa, ilova ichidagi ta'rif ko'rsatiladi
+  const offline = (definitions as Record<string, string[][]>)[q];
+  const entry: DictionaryEntry | null =
+    online ??
+    (offline
+      ? {
+          word: query.trim(),
+          phonetics: [],
+          meanings: offline.map(([partOfSpeech, definition]) => ({ partOfSpeech, definitions: [{ definition }] })),
+        }
+      : null);
 
   // Yozib bo'lgach lug'atdan qidiradi; eskirgan javoblar tashlab yuboriladi.
   useEffect(() => {
