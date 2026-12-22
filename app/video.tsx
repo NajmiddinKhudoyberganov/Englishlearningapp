@@ -1,23 +1,28 @@
 import { Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
-import { useTheme } from '../components/theme';
-import { levels } from '../components/videos';
+
+const levels = [
+  ['beginner', 'Beginner'],
+  ['elementary', 'Elementary'],
+  ['preIntermediate', 'Pre-Intermediate'],
+  ['upperIntermediate', 'Upper-Intermediate'],
+  ['advanced', 'Advanced'],
+];
 
 export default function VideoScreen() {
   const router = useRouter();
-  const { c } = useTheme();
 
   return (
-    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container}>
-      <Text style={[styles.title, { color: c.text }]}>🎬 Choose Your English Level</Text>
+    <ScrollView contentContainerStyle={styles.container}>
+      <Pressable style={[styles.button, styles.podcast]} onPress={() => router.push('/video/podcast')}>
+        <Text style={styles.buttonText}>🎙️ Podcast</Text>
+      </Pressable>
 
-      {Object.entries(levels).map(([key, level]) => (
-        <Pressable
-          key={key}
-          style={({ pressed }) => [styles.button, { backgroundColor: c.primary, opacity: pressed ? 0.8 : 1 }]}
-          onPress={() => router.push({ pathname: '/video/[level]', params: { level: key } })}
-        >
-          <Text style={styles.buttonText}>{level.title}</Text>
+      <Text style={styles.title}>🎬 Choose Your English Level</Text>
+
+      {levels.map(([key, name]) => (
+        <Pressable key={key} style={styles.button} onPress={() => router.push(`/video/${key}`)}>
+          <Text style={styles.buttonText}>{name}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -25,8 +30,9 @@ export default function VideoScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { paddingVertical: 40, paddingHorizontal: 20, alignItems: 'center' },
-  title: { fontSize: 24, fontWeight: 'bold', marginBottom: 30, textAlign: 'center' },
-  button: { paddingVertical: 15, borderRadius: 20, marginVertical: 10, width: '90%' },
+  container: { paddingVertical: 50, paddingHorizontal: 20, backgroundColor: '#000', flexGrow: 1, alignItems: 'center' },
+  title: { fontSize: 26, fontWeight: 'bold', marginBottom: 30, color: '#fff' },
+  button: { backgroundColor: '#4f46e5', paddingVertical: 15, paddingHorizontal: 25, borderRadius: 20, marginVertical: 12, width: '90%' },
+  podcast: { backgroundColor: '#DC2626', marginTop: 0, marginBottom: 36 },
   buttonText: { color: '#fff', textAlign: 'center', fontSize: 18, fontWeight: '600' },
 });

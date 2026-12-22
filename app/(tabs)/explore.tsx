@@ -20,7 +20,9 @@ export default function ProfileScreen() {
   const learned = words.filter((w) => knownIds.has(w.id));
   const total = words.length;
   const ratio = total ? learned.length / total : 0;
-  const percent = Math.round(ratio * 100);
+  // 1% dan kichik natija 0% bo'lib ko'rinmasligi uchun
+  const raw = ratio * 100;
+  const percent = raw > 0 && raw < 1 ? raw.toFixed(2).replace('.', ',') : String(Math.floor(raw));
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container}>
