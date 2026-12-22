@@ -1,47 +1,102 @@
-import dictionary from '../../components/dictionary.json';
-import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { router } from 'expo-router';
 import { useProgress } from '../../components/progress';
 import { useTheme } from '../../components/theme';
 import { words } from '../../components/words';
 
+const levels = [
+  ['beginner', 'Beginner'],
+  ['elementary', 'Elementary'],
+  ['preIntermediate', 'Pre-Int'],
+  ['upperIntermediate', 'Upper-Int'],
+  ['advanced', 'Advanced'],
+];
+
 export default function ProfileScreen() {
   const { c } = useTheme();
   const { known, favorites, best } = useProgress();
 
-  const stats = [
-    { label: "O'rganilgan so'zlar", value: `${known.length} / ${dictionary.length}` },
-    { label: "Sevimli so'zlar", value: `${favorites.length}` },
-    { label: 'Eng yaxshi test natijasi', value: `${best} / 10` },
-  ];
+  const knownIds = new Set(known);
+  const learned = words.filter((w) => knownIds.has(w.id));
+  const total = words.length;
+  const ratio = total ? learned.length / total : 0;
+  const percent = Math.round(ratio * 100);
 
   return (
-    <View style={[styles.container, { backgroundColor: c.bg }]}>
-      <View style={[styles.avatar, { backgroundColor: c.primary }]}>
-        <Text style={styles.avatarText}>NK</Text>
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container}>
+      <View style={styles.header}>
+        <View style={[styles.avatar, { backgroundColor: c.primary }]}>
+          <Text style={styles.avatarText}>NK</Text>
+        </View>
+        <Text style={[styles.name, { color: c.text }]}>Najmiddin Khudoyberganov</Text>
       </View>
-      <Text style={[styles.name, { color: c.text }]}>Najmiddin Khudoyberganov</Text>
 
-      {stats.map((s) => (
+      <View style={[styles.card, { backgroundColor: c.card }]}>
+        <Text style={{ color: c.muted }}>O'rganilgan so'zlar</Text>
+        <View style={styles.progressLine}>
+          <Text style={[styles.big, { color: c.text }]}>
+            {learned.length}
+            <Text style={[styles.total, { color: c.muted }]}> / {total}</Text>
+          </Text>
+          <Text style={[styles.percent, { color: c.text }]}>{percent}%</Text>
+        </View>
+        <View style={[styles.track, { backgroundColor: c.bg }]}>
+          <View style={[styles.fill, { backgroundColor: c.primary, width: `${ratio * 100}%` }]} />
+        </View>
+      </View>
+
+      <View style={[styles.card, { backgroundColor: c.card, gap: 14 }]}>
+        {levels.map(([key, name]) => {
+          const all = words.filter((w) => w.level === key).length;
+          if (!all) return null;
+          const done = learned.filter((w) => w.level === key).length;
+          return (
+            <View key={key}>
+              <View style={styles.levelLine}>
+                <Text style={{ color: c.text }}>{name}</Text>
+                <Text style={{ color: c.muted }}>{done} / {all}</Text>
+              </View>
+              <View style={[styles.track, { backgroundColor: c.bg }]}>
+                <View style={[styles.fill, { backgroundColor: c.primary, width: `${(done / all) * 100}%` }]} />
+              </View>
+            </View>
+          );
+        })}
+      </View>
+
+      <View style={styles.pair}>
         <Pressable
-          key={s.label}
-          disabled={s.label !== "Sevimli so'zlar"}
+          accessibilityRole="button"
           onPress={() => router.push({ pathname: '/vocabulary', params: { favorites: '1' } })}
-          style={[styles.row, { backgroundColor: c.card }]}
+          style={({ pressed }) => [styles.card, styles.half, { backgroundColor: c.card, opacity: pressed ? 0.7 : 1 }]}
         >
-          <Text style={{ color: c.muted }}>{s.label}</Text>
-          <Text style={[styles.value, { color: c.text }]}>{s.value}{s.label === "Sevimli so'zlar" ? '  ›' : ''}</Text>
+          <Text style={[styles.number, { color: c.text }]}>{favorites.length}</Text>
+          <Text style={{ color: c.muted }}>Sevimli so'zlar ›</Text>
         </Pressable>
-      ))}
-    </View>
+        <View style={[styles.card, styles.half, { backgroundColor: c.card }]}>
+          <Text style={[styles.number, { color: c.text }]}>{best} / 10</Text>
+          <Text style={{ color: c.muted }}>Eng yaxshi test</Text>
+        </View>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  avatar: { width: 96, height: 96, borderRadius: 48, alignItems: 'center', justifyContent: 'center', marginBottom: 16 },
-  avatarText: { color: '#fff', fontSize: 32, fontWeight: 'bold' },
-  name: { fontSize: 20, fontWeight: 'bold', marginBottom: 24 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', alignSelf: 'stretch', padding: 16, borderRadius: 12, marginBottom: 10 },
-  value: { fontWeight: 'bold' },
+  container: { padding: 24, paddingTop: 96, gap: 12 },
+  header: { alignItems: 'center', marginBottom: 12 },
+  avatar: { width: 80, height: 80, borderRadius: 40, alignItems: 'center', justifyContent: 'center', marginBottom: 12 },
+  avatarText: { color: '#fff', fontSize: 28, fontWeight: 'bold' },
+  name: { fontSize: 20, fontWeight: 'bold', textAlign: 'center' },
+  card: { padding: 16, borderRadius: 16 },
+  progressLine: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginTop: 8, marginBottom: 12 },
+  big: { fontSize: 36, fontWeight: 'bold' },
+  total: { fontSize: 16, fontWeight: 'normal' },
+  percent: { fontSize: 18, fontWeight: 'bold' },
+  track: { height: 10, borderRadius: 5, overflow: 'hidden' },
+  fill: { height: '100%' },
+  levelLine: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
+  pair: { flexDirection: 'row', gap: 12 },
+  half: { flex: 1 },
+  number: { fontSize: 24, fontWeight: 'bold', marginBottom: 4 },
 });

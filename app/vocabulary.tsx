@@ -16,6 +16,7 @@ import examples from '../components/examples.json';
 const levelKeys = ['beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'];
 const levelNames = ['Beginner', 'Elementary', 'Pre-Int', 'Upper-Int', 'Advanced'];
 
+const GROUP_SIZE = 30;
 
 // Turli apostroflarni bir xil hisoblaydi: o‘ = o'
 const normalize = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ`]/g, "'").trim();
@@ -45,6 +46,7 @@ export default function Vocabulary() {
   const [level, setLevel] = useState<string | null>(null);
   const listRef = useRef<FlatList>(null);
   const [missing, setMissing] = useState('');
+  const [group, setGroup] = useState<number | null>(null);
 
   const q = normalize(query);
   const list = allWords.filter(
@@ -53,6 +55,10 @@ export default function Vocabulary() {
       (!level || w.level === level) &&
       (normalize(w.english).includes(q) || normalize(w.uzbek).includes(q))
   );
+  // Daraja tanlansa, so'zlar 30 talik guruhlarga bo'linadi (qidiruv va sevimlilarda bo'linmaydi)
+  const grouped = !!level && !q && !onlyFavorites;
+  const groupCount = Math.ceil(list.length / GROUP_SIZE);
+  const shown = grouped && group !== null ? list.slice(group * GROUP_SIZE, (group + 1) * GROUP_SIZE) : list;
   const online = found && found.query === q ? found.entry : null;
   // Internetdan topilmasa, ilova ichidagi ta'rif ko'rsatiladi
   const offline = (definitions as Record<string, string[][]>)[q];
@@ -103,7 +109,10 @@ export default function Vocabulary() {
         {levelKeys.map((key, i) => (
           <Pressable
             key={key}
-            onPress={() => setLevel(level === key ? null : key)}
+            onPress={() => {
+              setLevel(level === key ? null : key);
+              setGroup(null);
+            }}
             style={[styles.chip, { borderColor: c.border, backgroundColor: level === key ? c.primary : c.card }]}
           >
             <Text style={{ color: level === key ? '#fff' : c.text }}>{levelNames[i]}</Text>
@@ -112,67 +121,110 @@ export default function Vocabulary() {
       </View>
       <Text style={{ color: c.muted, marginBottom: 8 }}>{list.length} ta so'z</Text>
 
-      <FlatList
-        ref={listRef}
-        data={list}
-        keyExtractor={(item) => item.id}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
-        ListHeaderComponent={
-          entry ? (
-            <View style={[styles.card, styles.column, { backgroundColor: c.card }]}>
-              <Pressable onPress={() => speak(entry.word)} style={styles.wordRow}>
-                <Text style={[styles.word, { color: c.text }]}>{entry.word}</Text>
-                <Ionicons name="volume-high" size={22} color={c.primary} />
-              </Pressable>
-              {entry.meanings.map((meaning, i) => (
-                <View key={i} style={styles.meaning}>
-                  <Text style={{ color: c.muted, fontStyle: 'italic' }}>{meaning.partOfSpeech}</Text>
-                  {meaning.definitions.slice(0, 2).map((def, j) => (
-                    <Text key={j} style={{ color: c.text, marginTop: 4 }}>• {def.definition}</Text>
-                  ))}
-                </View>
-              ))}
-              {example && <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>}
-            </View>
-          ) : example ? (
-            <View style={[styles.card, styles.column, { backgroundColor: c.card }]}>
-              <Text style={[styles.word, { color: c.text }]}>{query.trim()}</Text>
-              <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>
-            </View>
-          ) : q.length >= 2 ? (
-            <Text style={{ color: c.muted, marginBottom: 12 }}>
-              {missing === q ? "Ta'rif topilmadi (yoki internet yo'q)" : "Ta'rif qidirilmoqda..."}
-            </Text>
-          ) : undefined
-        }
-        ListEmptyComponent={
-          <Text style={{ color: c.muted, textAlign: 'center', marginTop: 20 }}>Ro'yxatda topilmadi</Text>
-        }
-        renderItem={({ item }) => (
-          <View style={[styles.card, { backgroundColor: c.card }]}>
+      {grouped && group === null ? (
+        <FlatList
+          key="groups"
+          data={Array.from({ length: groupCount }, (_, i) => i)}
+          keyExtractor={(i) => String(i)}
+          numColumns={3}
+          columnWrapperStyle={styles.gridRow}
+          contentContainerStyle={styles.list}
+          renderItem={({ item }) => (
             <Pressable
-              style={styles.texts}
-              onPress={() => {
-                setQuery(item.english);
-                listRef.current?.scrollToOffset({ offset: 0 });
-              }}
+              onPress={() => setGroup(item)}
+              style={[styles.tile, { backgroundColor: c.card, borderColor: c.border }]}
             >
-              <Text style={[styles.english, { color: c.primary }]}>{item.english}</Text>
-              <Text style={{ color: item.uzbek ? c.text : c.muted }}>
-                {item.uzbek}
+              <Text style={[styles.english, { color: c.primary }]}>{item + 1}-guruh</Text>
+              <Text style={{ color: c.muted, fontSize: 12 }}>
+                {item * GROUP_SIZE + 1}–{Math.min((item + 1) * GROUP_SIZE, list.length)}
               </Text>
-              <Text style={{ color: c.muted, fontSize: 12, marginTop: 4 }}>Ta'rifni ko'rish uchun bosing</Text>
             </Pressable>
-            <Pressable onPress={() => speak(item.english)} hitSlop={8} style={styles.iconButton}>
-              <Ionicons name="volume-high" size={22} color={c.muted} />
-            </Pressable>
-            <Pressable onPress={() => toggleFavorite(item.id)} hitSlop={8} style={styles.iconButton}>
-              <Ionicons name={favorites.includes(item.id) ? 'star' : 'star-outline'} size={22} color="#F5B301" />
-            </Pressable>
-          </View>
-        )}
-      />
+          )}
+        />
+      ) : (
+        <>
+          {grouped && group !== null && (
+            <View style={styles.groupBar}>
+              <Pressable onPress={() => setGroup(null)} hitSlop={8} style={styles.wordRow}>
+                <Ionicons name="chevron-back" size={20} color={c.primary} />
+                <Text style={{ color: c.primary }}>Guruhlar</Text>
+              </Pressable>
+              <Text style={{ color: c.text, fontWeight: 'bold' }}>{group + 1}-guruh</Text>
+              <Pressable
+                disabled={group === groupCount - 1}
+                onPress={() => setGroup(group + 1)}
+                hitSlop={8}
+                style={[styles.wordRow, { opacity: group === groupCount - 1 ? 0.3 : 1 }]}
+              >
+                <Text style={{ color: c.primary }}>Keyingi</Text>
+                <Ionicons name="chevron-forward" size={20} color={c.primary} />
+              </Pressable>
+            </View>
+          )}
+          <FlatList
+            ref={listRef}
+            key={`words-${group}`}
+            data={shown}
+            keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.list}
+            ListHeaderComponent={
+              entry ? (
+                <View style={[styles.card, styles.column, { backgroundColor: c.card }]}>
+                  <Pressable onPress={() => speak(entry.word)} style={styles.wordRow}>
+                    <Text style={[styles.word, { color: c.text }]}>{entry.word}</Text>
+                    <Ionicons name="volume-high" size={22} color={c.primary} />
+                  </Pressable>
+                  {entry.meanings.map((meaning, i) => (
+                    <View key={i} style={styles.meaning}>
+                      <Text style={{ color: c.muted, fontStyle: 'italic' }}>{meaning.partOfSpeech}</Text>
+                      {meaning.definitions.slice(0, 2).map((def, j) => (
+                        <Text key={j} style={{ color: c.text, marginTop: 4 }}>• {def.definition}</Text>
+                      ))}
+                    </View>
+                  ))}
+                  {example && <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>}
+                </View>
+              ) : example ? (
+                <View style={[styles.card, styles.column, { backgroundColor: c.card }]}>
+                  <Text style={[styles.word, { color: c.text }]}>{query.trim()}</Text>
+                  <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>
+                </View>
+              ) : q.length >= 2 ? (
+                <Text style={{ color: c.muted, marginBottom: 12 }}>
+                  {missing === q ? "Ta'rif topilmadi (yoki internet yo'q)" : "Ta'rif qidirilmoqda..."}
+                </Text>
+              ) : undefined
+            }
+            ListEmptyComponent={
+              <Text style={{ color: c.muted, textAlign: 'center', marginTop: 20 }}>Ro'yxatda topilmadi</Text>
+            }
+            renderItem={({ item }) => (
+              <View style={[styles.card, { backgroundColor: c.card }]}>
+                <Pressable
+                  style={styles.texts}
+                  onPress={() => {
+                    setQuery(item.english);
+                    listRef.current?.scrollToOffset({ offset: 0 });
+                  }}
+                >
+                  <Text style={[styles.english, { color: c.primary }]}>{item.english}</Text>
+                  <Text style={{ color: item.uzbek ? c.text : c.muted }}>
+                    {item.uzbek}
+                  </Text>
+                  <Text style={{ color: c.muted, fontSize: 12, marginTop: 4 }}>Ta'rifni ko'rish uchun bosing</Text>
+                </Pressable>
+                <Pressable onPress={() => speak(item.english)} hitSlop={8} style={styles.iconButton}>
+                  <Ionicons name="volume-high" size={22} color={c.muted} />
+                </Pressable>
+                <Pressable onPress={() => toggleFavorite(item.id)} hitSlop={8} style={styles.iconButton}>
+                  <Ionicons name={favorites.includes(item.id) ? 'star' : 'star-outline'} size={22} color="#F5B301" />
+                </Pressable>
+              </View>
+            )}
+          />
+        </>
+      )}
     </View>
   );
 }
@@ -182,6 +234,9 @@ const styles = StyleSheet.create({
   input: { borderWidth: 1, padding: 12, borderRadius: 8 },
   filter: { flexDirection: 'row', alignItems: 'center', paddingVertical: 12 },
   list: { paddingBottom: 30 },
+  gridRow: { gap: 10, marginBottom: 10 },
+  tile: { width: '31%', borderWidth: 1, borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  groupBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 },
   levels: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   chip: { borderWidth: 1, borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
   card: { flexDirection: 'row', alignItems: 'center', borderRadius: 16, padding: 16, marginBottom: 12 },
