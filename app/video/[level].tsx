@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import YoutubePlayer from 'react-native-youtube-iframe';
 
 const lessons: Record<string, { name: string; videos: string[] }> = {
-  beginner: { name: 'Beginner', videos: ['JICXJ2CDOFw', 'lvHGD5aDQaw'] },
+  beginner: { name: 'Beginner', videos: ['JICXJ2CDOFw', 'lvHGD5aDQaw', 'Re-HxmWCBrg', '0Hw4OyuOmCg', '4wq3NGyIMng', 'iZoo4py4y_M'] },
   elementary: { name: 'Elementary', videos: ['3JZ_D3ELwOQ'] },
   preIntermediate: { name: 'Pre-Intermediate', videos: ['3JZ_D3ELwOQ'] },
   upperIntermediate: { name: 'Upper-Intermediate', videos: ['sNPnbI1arSE'] },

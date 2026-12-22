@@ -27,6 +27,16 @@
       "expo-status-bar",
       "expo-font"
     ],
-    "scheme": "myapp"
+    "scheme": "myapp",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "9f33084d-472b-44e9-91b4-6f39d9eb45da"
+      }
+    }
   }
 }

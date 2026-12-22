@@ -1,7 +1,8 @@
-import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-native';
 import { router } from 'expo-router';
 import { useProgress } from '../../components/progress';
 import { useTheme } from '../../components/theme';
+import { useStored } from '../../components/storage';
 import { words } from '../../components/words';
 
 const levels = [
@@ -15,6 +16,8 @@ const levels = [
 export default function ProfileScreen() {
   const { c } = useTheme();
   const { known, favorites, best } = useProgress();
+  const [name, setName] = useStored('userName', '');
+  const initials = name.trim().split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
 
   const knownIds = new Set(known);
   const learned = words.filter((w) => knownIds.has(w.id));
@@ -28,9 +31,16 @@ export default function ProfileScreen() {
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container}>
       <View style={styles.header}>
         <View style={[styles.avatar, { backgroundColor: c.primary }]}>
-          <Text style={styles.avatarText}>NK</Text>
+          <Text style={styles.avatarText}>{initials || '?'}</Text>
         </View>
-        <Text style={[styles.name, { color: c.text }]}>Najmiddin Khudoyberganov</Text>
+        <TextInput
+          value={name}
+          onChangeText={(t) => setName(() => t)}
+          placeholder="Ismingizni yozing"
+          placeholderTextColor={c.muted}
+          maxLength={40}
+          style={[styles.name, { color: c.text, alignSelf: 'stretch' }]}
+        />
       </View>
 
       <View style={[styles.card, { backgroundColor: c.card }]}>
