@@ -5,11 +5,17 @@ import { useProgress } from '../components/progress';
 import { useTheme } from '../components/theme';
 import { shuffle, speak } from '../components/utils';
 import { words } from '../components/words';
+import { LevelScreen } from '../components/levels';
 
 export default function Flashcards() {
+  return <LevelScreen>{(level) => <Deck level={level} />}</LevelScreen>;
+}
+
+function Deck({ level }: { level: string | null }) {
+  const [pool] = useState(() => words.filter((w) => !level || w.level === level));
   const { c } = useTheme();
   const { known, markWord } = useProgress();
-  const [deck, setDeck] = useState(() => shuffle(words));
+  const [deck, setDeck] = useState(() => shuffle(pool));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const card = deck[index];
@@ -21,17 +27,18 @@ export default function Flashcards() {
   };
 
   const restart = (onlyUnknown: boolean) => {
-    setDeck(shuffle(onlyUnknown ? words.filter((w) => !known.includes(w.id)) : words));
+    setDeck(shuffle(onlyUnknown ? pool.filter((w) => !known.includes(w.id)) : pool));
     setIndex(0);
     setFlipped(false);
   };
 
   if (!card) {
+    const learned = pool.filter((w) => known.includes(w.id)).length;
     return (
       <View style={[styles.container, { backgroundColor: c.bg }]}>
         <Text style={[styles.big, { color: c.text }]}>Tugadi! 🎉</Text>
-        <Text style={{ color: c.muted, marginVertical: 12 }}>O'rganilgan: {known.length} / {words.length}</Text>
-        {known.length < words.length && (
+        <Text style={{ color: c.muted, marginVertical: 12 }}>O'rganilgan: {learned} / {pool.length}</Text>
+        {learned < pool.length && (
           <Pressable onPress={() => restart(true)} style={[styles.button, { backgroundColor: c.primary }]}>
             <Text style={styles.buttonText}>Bilmaganlarimni takrorlash</Text>
           </Pressable>

@@ -4,22 +4,28 @@ import { useProgress } from '../components/progress';
 import { useTheme } from '../components/theme';
 import { shuffle } from '../components/utils';
 import { words } from '../components/words';
+import { LevelScreen } from '../components/levels';
 
 const TOTAL = 10;
 
-function makeQuestions() {
-  return shuffle(words)
+function makeQuestions(level: string | null) {
+  const pool = words.filter((w) => !level || w.level === level);
+  return shuffle(pool)
     .slice(0, TOTAL)
     .map((word) => ({
       word,
-      options: shuffle([word, ...shuffle(words.filter((w) => w.id !== word.id)).slice(0, 3)]),
+      options: shuffle([word, ...shuffle(pool.filter((w) => w.id !== word.id && w.uzbek !== word.uzbek)).slice(0, 3)]),
     }));
 }
 
 export default function Quiz() {
+  return <LevelScreen>{(level) => <Game level={level} />}</LevelScreen>;
+}
+
+function Game({ level }: { level: string | null }) {
   const { c } = useTheme();
   const { best, saveScore } = useProgress();
-  const [questions, setQuestions] = useState(makeQuestions);
+  const [questions, setQuestions] = useState(() => makeQuestions(level));
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
@@ -38,7 +44,7 @@ export default function Quiz() {
   };
 
   const restart = () => {
-    setQuestions(makeQuestions());
+    setQuestions(makeQuestions(level));
     setIndex(0);
     setScore(0);
     setPicked(null);
