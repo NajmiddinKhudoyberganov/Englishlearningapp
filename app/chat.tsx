@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import {
   View, TextInput, TouchableOpacity, Text, FlatList,
-  KeyboardAvoidingView, Platform, Alert, Pressable, Image
+  KeyboardAvoidingView, Alert, Pressable, Image
 } from 'react-native';
+import { useStored } from '../components/storage';
+import { useTheme } from '../components/theme';
+
 interface Message {
   id: string;
   text: string;
@@ -15,9 +18,12 @@ const currentUser = {
   name: 'Khudoyberganov_0419',
   avatar: 'https://ui-avatars.com/api/?name=Najmiddin&background=random'
 };
+const noMessages: Message[] = [];
+
 export default function ChatScreen() {
+  const { c } = useTheme();
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useStored<Message[]>('messages', noMessages);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<Message | null>(null);
@@ -42,7 +48,7 @@ export default function ChatScreen() {
           timestamp: getCurrentTime(),
           replyTo: replyTo?.id
         };
-        setMessages([...messages, newMsg]);
+        setMessages(prev => [...prev, newMsg]);
       }
       setMessage('');
       setReplyTo(null);
@@ -73,8 +79,9 @@ export default function ChatScreen() {
 
   return (
     <KeyboardAvoidingView
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ flex: 1, backgroundColor: '#121212' }}
+      behavior="padding"
+      keyboardVerticalOffset={90}
+      style={{ flex: 1, backgroundColor: c.bg }}
     >
       <FlatList
         data={messages}
@@ -86,7 +93,7 @@ export default function ChatScreen() {
             <Pressable onPress={() => setSelectedId(selectedId === item.id ? null : item.id)}>
               <View
                 style={{
-                  backgroundColor: '#1e1e1e',
+                  backgroundColor: c.card,
                   padding: 12,
                   borderRadius: 15,
                   marginVertical: 5,
@@ -101,17 +108,17 @@ export default function ChatScreen() {
               >
                 <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
                   <Image source={{ uri: item.avatar }} style={{ width: 24, height: 24, borderRadius: 12, marginRight: 6 }} />
-                  <Text style={{ color: '#999', fontSize: 12 }}>{item.userName}</Text>
-                  <Text style={{ color: '#666', fontSize: 10, marginLeft: 8 }}>{item.timestamp}</Text>
+                  <Text style={{ color: c.muted, fontSize: 12 }}>{item.userName}</Text>
+                  <Text style={{ color: c.muted, fontSize: 10, marginLeft: 8 }}>{item.timestamp}</Text>
                 </View>
 
                 {repliedMessage && (
                   <View style={{ borderLeftWidth: 3, borderLeftColor: '#555', paddingLeft: 8, marginBottom: 5 }}>
-                    <Text style={{ fontSize: 12, color: '#aaa' }}>{repliedMessage.text}</Text>
+                    <Text style={{ fontSize: 12, color: c.muted }}>{repliedMessage.text}</Text>
                   </View>
                 )}
 
-                <Text style={{ fontSize: 16, color: 'white' }}>{item.text}</Text>
+                <Text style={{ fontSize: 16, color: c.text }}>{item.text}</Text>
 
                 {selectedId === item.id && (
                   <View style={{ flexDirection: 'row', justifyContent: 'flex-end', marginTop: 5 }}>
@@ -137,35 +144,35 @@ export default function ChatScreen() {
 
       {replyTo && (
         <View style={{
-          backgroundColor: '#2c2c2c',
+          backgroundColor: c.card,
           padding: 8,
           borderTopWidth: 1,
-          borderColor: '#444',
+          borderColor: c.border,
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center'
         }}>
-          <Text style={{ color: '#bbb', fontStyle: 'italic' }}>Replying to: {replyTo.text}</Text>
+          <Text style={{ color: c.muted, fontStyle: 'italic' }}>Replying to: {replyTo.text}</Text>
           <TouchableOpacity onPress={() => setReplyTo(null)}>
             <Text style={{ color: '#f44336', marginLeft: 10 }}>×</Text>
           </TouchableOpacity>
         </View>
       )}
 
-      <View style={{ flexDirection: 'row', padding: 10, borderTopWidth: 1, borderColor: '#333', backgroundColor: '#1a1a1a' }}>
+      <View style={{ flexDirection: 'row', padding: 10, borderTopWidth: 1, borderColor: c.border, backgroundColor: c.card }}>
         <TextInput
           value={message}
           onChangeText={setMessage}
           placeholder="Write a message..."
-          placeholderTextColor="#aaa"
+          placeholderTextColor={c.muted}
           style={{
             flex: 1,
             paddingHorizontal: 15,
             paddingVertical: 10,
             borderRadius: 25,
-            backgroundColor: '#333',
+            backgroundColor: c.bg,
             fontSize: 16,
-            color: 'white',
+            color: c.text,
           }}
         />
         <TouchableOpacity onPress={handleSend} style={{ marginLeft: 10, alignSelf: 'center' }}>

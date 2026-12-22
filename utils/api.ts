@@ -1,4 +1,4 @@
-import { DictionaryEntry } from '../types';
+import { DictionaryEntry } from '../components/types';
 
 export const fetchWordDefinition = async (word: string): Promise<DictionaryEntry[] | null> => {
   try {
