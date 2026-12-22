@@ -13,19 +13,23 @@ import dictionary from '../components/dictionary.json';
 const levelKeys = ['beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'];
 const levelNames = ['Beginner', 'Elementary', 'Pre-Int', 'Upper-Int', 'Advanced'];
 
-// Tarjimasi bor so'zlar va to'liq ro'yxat (tarjimasiz) birlashtiriladi
-const allWords = [
-  ...words,
-  ...(dictionary as [string, number][]).map(([english, i]) => ({
-    id: `d:${english.toLowerCase()}`,
-    english,
-    uzbek: '',
-    level: levelKeys[i],
-  })),
-];
 
 // Turli apostroflarni bir xil hisoblaydi: o‘ = o'
 const normalize = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ`]/g, "'").trim();
+
+// Tarjimasi bor so'zlar va qolganlari birlashtiriladi, takrorlanganlari tashlab ketiladi
+const translated = new Set(words.map((w) => normalize(w.english)));
+const allWords = [
+  ...words,
+  ...(dictionary as [string, number][])
+    .filter(([english]) => !translated.has(normalize(english)))
+    .map(([english, i]) => ({
+      id: `d:${english.toLowerCase()}`,
+      english,
+      uzbek: '',
+      level: levelKeys[i],
+    })),
+];
 
 export default function Vocabulary() {
   const { c } = useTheme();
