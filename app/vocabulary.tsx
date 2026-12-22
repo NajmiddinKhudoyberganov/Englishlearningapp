@@ -11,6 +11,7 @@ import { words } from '../components/words';
 import dictionary from '../components/dictionary.json';
 // Ta'riflar: WordNet 3.1, Copyright Princeton University
 import definitions from '../components/definitions.json';
+import examples from '../components/examples.json';
 
 const levelKeys = ['beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'];
 const levelNames = ['Beginner', 'Elementary', 'Pre-Int', 'Upper-Int', 'Advanced'];
@@ -64,6 +65,8 @@ export default function Vocabulary() {
           meanings: offline.map(([partOfSpeech, definition]) => ({ partOfSpeech, definitions: [{ definition }] })),
         }
       : null);
+
+  const example = (examples as Record<string, string>)[q];
 
   // Yozib bo'lgach lug'atdan qidiradi; eskirgan javoblar tashlab yuboriladi.
   useEffect(() => {
@@ -130,6 +133,12 @@ export default function Vocabulary() {
                   ))}
                 </View>
               ))}
+              {example && <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>}
+            </View>
+          ) : example ? (
+            <View style={[styles.card, styles.column, { backgroundColor: c.card }]}>
+              <Text style={[styles.word, { color: c.text }]}>{query.trim()}</Text>
+              <Text style={[styles.meaning, { color: c.text }]}>Misol: {example}</Text>
             </View>
           ) : q.length >= 2 ? (
             <Text style={{ color: c.muted, marginBottom: 12 }}>
