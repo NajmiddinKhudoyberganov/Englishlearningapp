@@ -56,10 +56,10 @@ function Game({ level }: { level: string | null }) {
   };
 
   const groups = (
-    <ScrollView horizontal style={styles.groups}>
+    <ScrollView nestedScrollEnabled style={styles.groups} contentContainerStyle={styles.grid}>
       {Array.from({ length: groupCount }, (_, g) => (
         <Pressable key={g} onPress={() => restart(g)} style={[styles.group, { backgroundColor: g === group ? c.primary : c.card, borderColor: c.border }]}>
-          <Text style={{ color: g === group ? '#fff' : c.text }}>Quiz {g + 1}</Text>
+          <Text style={{ color: g === group ? '#fff' : c.text }}>{g + 1}</Text>
         </Pressable>
       ))}
     </ScrollView>
@@ -73,7 +73,7 @@ function Game({ level }: { level: string | null }) {
         <Pressable onPress={() => restart()} style={[styles.next, { backgroundColor: c.primary }]}>
           <Text style={styles.nextText}>Yana bir marta</Text>
         </Pressable>
-        <View>{groups}</View>
+        <View style={{ alignSelf: 'stretch' }}>{groups}</View>
       </View>
     );
   }
@@ -108,8 +108,9 @@ function Game({ level }: { level: string | null }) {
 
 const styles = StyleSheet.create({
   container: { padding: 24 },
-  groups: { flexGrow: 0, marginVertical: 12 },
-  group: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, marginRight: 8 },
+  groups: { flexGrow: 0, alignSelf: 'stretch', maxHeight: 150, marginVertical: 8 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
+  group: { width: 52, height: 40, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   done: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   title: { fontSize: 28, fontWeight: 'bold', marginVertical: 24, textAlign: 'center' },
   option: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 12 },
