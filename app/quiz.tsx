@@ -6,13 +6,13 @@ import { shuffle } from '../components/utils';
 import { words } from '../components/words';
 import { LevelScreen } from '../components/levels';
 
-const TOTAL = 10;
 const SIZE = 20;
 
+const levelWords = (level: string | null) => words.filter((w) => !level || w.level === level);
+
 function makeQuestions(level: string | null, group: number) {
-  const pool = words.filter((w) => !level || w.level === level);
+  const pool = levelWords(level);
   return shuffle(pool.slice(group * SIZE, (group + 1) * SIZE))
-    .slice(0, TOTAL)
     .map((word) => ({
       word,
       options: shuffle([word, ...shuffle(pool.filter((w) => w.id !== word.id && w.uzbek !== word.uzbek)).slice(0, 3)]),
@@ -20,41 +20,20 @@ function makeQuestions(level: string | null, group: number) {
 }
 
 export default function Quiz() {
-  return <LevelScreen>{(level) => <Groups level={level} />}</LevelScreen>;
+  return <LevelScreen>{(level) => <Game level={level} />}</LevelScreen>;
 }
 
-// Darajadagi so'zlarni 20 talik guruhlarga bo'ladi
-function Groups({ level }: { level: string | null }) {
-  const { c } = useTheme();
-  const [group, setGroup] = useState(0);
-  const count = Math.ceil(words.filter((w) => !level || w.level === level).length / SIZE);
-
-  return (
-    <View style={{ flex: 1 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.groups}>
-        {Array.from({ length: count }, (_, i) => (
-          <Pressable
-            key={i}
-            onPress={() => setGroup(i)}
-            style={[styles.group, { borderColor: c.border, backgroundColor: group === i ? c.primary : c.card }]}
-          >
-            <Text style={{ color: group === i ? '#fff' : c.text }}>Quiz {i + 1}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-      <Game key={group} level={level} group={group} />
-    </View>
-  );
-}
-
-function Game({ level, group }: { level: string | null; group: number }) {
+function Game({ level }: { level: string | null }) {
   const { c } = useTheme();
   const { best, saveScore } = useProgress();
-  const [questions, setQuestions] = useState(() => makeQuestions(level, group));
+  const [questions, setQuestions] = useState(() => makeQuestions(level, 0));
+  const [group, setGroup] = useState(0);
   const [index, setIndex] = useState(0);
   const [score, setScore] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const question = questions[index];
+  const total = questions.length;
+  const groupCount = Math.ceil(levelWords(level).length / SIZE);
 
   const pick = (id: string) => {
     if (picked) return;
@@ -63,33 +42,46 @@ function Game({ level, group }: { level: string | null; group: number }) {
   };
 
   const next = () => {
-    if (index === questions.length - 1) saveScore(score);
+    if (index === total - 1) saveScore(score);
     setPicked(null);
     setIndex((i) => i + 1);
   };
 
-  const restart = () => {
-    setQuestions(makeQuestions(level, group));
+  const restart = (g = group) => {
+    setGroup(g);
+    setQuestions(makeQuestions(level, g));
     setIndex(0);
     setScore(0);
     setPicked(null);
   };
 
+  const groups = (
+    <ScrollView horizontal style={styles.groups}>
+      {Array.from({ length: groupCount }, (_, g) => (
+        <Pressable key={g} onPress={() => restart(g)} style={[styles.group, { backgroundColor: g === group ? c.primary : c.card, borderColor: c.border }]}>
+          <Text style={{ color: g === group ? '#fff' : c.text }}>Quiz {g + 1}</Text>
+        </Pressable>
+      ))}
+    </ScrollView>
+  );
+
   if (!question) {
     return (
       <View style={[styles.done, { backgroundColor: c.bg }]}>
-        <Text style={[styles.title, { color: c.text }]}>Natija: {score} / {questions.length}</Text>
+        <Text style={[styles.title, { color: c.text }]}>Natija: {score} / {total}</Text>
         <Text style={{ color: c.muted, marginBottom: 24 }}>Eng yaxshi natija: {best}</Text>
-        <Pressable onPress={restart} style={[styles.next, { backgroundColor: c.primary }]}>
+        <Pressable onPress={() => restart()} style={[styles.next, { backgroundColor: c.primary }]}>
           <Text style={styles.nextText}>Yana bir marta</Text>
         </Pressable>
+        <View>{groups}</View>
       </View>
     );
   }
 
   return (
     <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={styles.container}>
-      <Text style={{ color: c.muted }}>{index + 1} / {questions.length} · Ball: {score}</Text>
+      {groups}
+      <Text style={{ color: c.muted }}>{index + 1} / {total} · Ball: {score}</Text>
       <Text style={[styles.title, { color: c.text }]}>{question.word.english}</Text>
 
       {question.options.map((option) => {
@@ -107,7 +99,7 @@ function Game({ level, group }: { level: string | null; group: number }) {
 
       {picked && (
         <Pressable onPress={next} style={[styles.next, { backgroundColor: c.primary }]}>
-          <Text style={styles.nextText}>{index === questions.length - 1 ? 'Natijani ko\'rish' : 'Keyingisi'}</Text>
+          <Text style={styles.nextText}>{index === total - 1 ? 'Natijani ko\'rish' : 'Keyingisi'}</Text>
         </Pressable>
       )}
     </ScrollView>
@@ -115,9 +107,9 @@ function Game({ level, group }: { level: string | null; group: number }) {
 }
 
 const styles = StyleSheet.create({
-  groups: { gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-  group: { borderWidth: 1, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 14 },
   container: { padding: 24 },
+  groups: { flexGrow: 0, marginVertical: 12 },
+  group: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1, marginRight: 8 },
   done: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   title: { fontSize: 28, fontWeight: 'bold', marginVertical: 24, textAlign: 'center' },
   option: { padding: 16, borderRadius: 12, borderWidth: 1, marginBottom: 12 },

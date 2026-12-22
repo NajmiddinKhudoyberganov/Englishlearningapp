@@ -10,7 +10,7 @@ export default function ProfileScreen() {
   const { known, favorites, best } = useProgress();
 
   const stats = [
-    { label: "O'rganilgan so'zlar", value: `${known.length} / ${words.length + dictionary.length}` },
+    { label: "O'rganilgan so'zlar", value: `${known.length} / ${dictionary.length}` },
     { label: "Sevimli so'zlar", value: `${favorites.length}` },
     { label: 'Eng yaxshi test natijasi', value: `${best} / 10` },
   ];

@@ -8,43 +8,35 @@ import { words } from '../components/words';
 import { LevelScreen } from '../components/levels';
 
 export default function Flashcards() {
-  return <LevelScreen>{(level) => <Groups level={level} />}</LevelScreen>;
+  return <LevelScreen>{(level) => <Groups key={level ?? 'all'} level={level} />}</LevelScreen>;
 }
 
 const SIZE = 20;
 
-// Darajadagi so'zlarni 20 talik guruhlarga bo'ladi
 function Groups({ level }: { level: string | null }) {
   const { c } = useTheme();
   const { known } = useProgress();
   const [group, setGroup] = useState(0);
-  const list = words.filter((w) => !level || w.level === level);
-  const count = Math.ceil(list.length / SIZE);
+  const all = words.filter((w) => !level || w.level === level);
 
   return (
-    <View style={{ flex: 1 }}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={styles.groups}>
-        {Array.from({ length: count }, (_, i) => {
-          const part = list.slice(i * SIZE, (i + 1) * SIZE);
-          const done = part.every((w) => known.includes(w.id));
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <ScrollView horizontal style={styles.groups}>
+        {Array.from({ length: Math.ceil(all.length / SIZE) }, (_, g) => {
+          const done = all.slice(g * SIZE, (g + 1) * SIZE).every((w) => known.includes(w.id));
           return (
-            <Pressable
-              key={i}
-              onPress={() => setGroup(i)}
-              style={[styles.group, { borderColor: c.border, backgroundColor: group === i ? c.primary : c.card }]}
-            >
-              <Text style={{ color: group === i ? '#fff' : c.text }}>Flashcards {i + 1}{done ? ' ✓' : ''}</Text>
+            <Pressable key={g} onPress={() => setGroup(g)} style={[styles.group, { backgroundColor: g === group ? c.primary : c.card }]}>
+              <Text style={{ color: g === group ? '#fff' : c.text }}>Flashcards {g + 1}{done ? ' ✓' : ''}</Text>
             </Pressable>
           );
         })}
       </ScrollView>
-      <Deck key={group} pool={list.slice(group * SIZE, (group + 1) * SIZE)} />
+      <Deck key={group} pool={all.slice(group * SIZE, (group + 1) * SIZE)} />
     </View>
   );
 }
 
-function Deck({ pool: initial }: { pool: typeof words }) {
-  const [pool] = useState(() => initial);
+function Deck({ pool }: { pool: typeof words }) {
   const { c } = useTheme();
   const { known, markWord } = useProgress();
   const [deck, setDeck] = useState(() => shuffle(pool));
@@ -108,8 +100,8 @@ function Deck({ pool: initial }: { pool: typeof words }) {
 }
 
 const styles = StyleSheet.create({
-  groups: { gap: 8, paddingHorizontal: 16, paddingTop: 12 },
-  group: { borderWidth: 1, borderRadius: 10, paddingVertical: 8, paddingHorizontal: 14 },
+  groups: { flexGrow: 0, padding: 12 },
+  group: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 20, marginRight: 8 },
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   card: { alignSelf: 'stretch', minHeight: 240, borderRadius: 20, alignItems: 'center', justifyContent: 'center', padding: 24, marginVertical: 20 },
   big: { fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
