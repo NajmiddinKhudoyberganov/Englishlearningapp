@@ -41,6 +41,7 @@ export default function Vocabulary() {
 
   const [level, setLevel] = useState<string | null>(null);
   const listRef = useRef<FlatList>(null);
+  const [missing, setMissing] = useState('');
 
   const q = normalize(query);
   const list = allWords.filter(
@@ -57,7 +58,9 @@ export default function Vocabulary() {
     let cancelled = false;
     const timer = setTimeout(async () => {
       const data = await fetchWordDefinition(encodeURIComponent(q));
-      if (!cancelled && data?.[0]) setFound({ query: q, entry: data[0] });
+      if (cancelled) return;
+      if (data?.[0]) setFound({ query: q, entry: data[0] });
+      else setMissing(q);
     }, 500);
     return () => {
       cancelled = true;
@@ -115,6 +118,10 @@ export default function Vocabulary() {
                 </View>
               ))}
             </View>
+          ) : q.length >= 2 ? (
+            <Text style={{ color: c.muted, marginBottom: 12 }}>
+              {missing === q ? "Ta'rif topilmadi (yoki internet yo'q)" : "Ta'rif qidirilmoqda..."}
+            </Text>
           ) : undefined
         }
         ListEmptyComponent={
@@ -131,8 +138,9 @@ export default function Vocabulary() {
             >
               <Text style={[styles.english, { color: c.primary }]}>{item.english}</Text>
               <Text style={{ color: item.uzbek ? c.text : c.muted }}>
-                {item.uzbek || "Ta'rifini ko'rish uchun bosing"}
+                {item.uzbek}
               </Text>
+              <Text style={{ color: c.muted, fontSize: 12, marginTop: 4 }}>Ta'rifni ko'rish uchun bosing</Text>
             </Pressable>
             <Pressable onPress={() => speak(item.english)} hitSlop={8} style={styles.iconButton}>
               <Ionicons name="volume-high" size={22} color={c.muted} />
