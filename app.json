@@ -16,7 +16,8 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.najmiddin.englishlearning"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -25,6 +26,7 @@
       "expo-router",
       "expo-status-bar",
       "expo-font"
-    ]
+    ],
+    "scheme": "myapp"
   }
 }

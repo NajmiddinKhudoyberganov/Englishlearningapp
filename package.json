@@ -1,7 +1,7 @@
 {
   "name": "english58",
   "version": "1.0.0",
-  "main": "index.ts",
+  "main": "expo-router/entry",
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
     "expo": "~58.1.4",
