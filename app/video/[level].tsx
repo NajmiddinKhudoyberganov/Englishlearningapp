@@ -5,7 +5,7 @@ import YoutubePlayer from 'react-native-youtube-iframe';
 const lessons: Record<string, { name: string; videos: string[] }> = {
   beginner: { name: 'Beginner', videos: ['JICXJ2CDOFw', 'lvHGD5aDQaw', 'Re-HxmWCBrg', '0Hw4OyuOmCg', '4wq3NGyIMng', 'iZoo4py4y_M'] },
   elementary: { name: 'Elementary', videos: ['E_-P7XaP8RA', 'oxA9DMP-GS0', 'a4gK4E6-zG8', 'vDBo5i-HyGQ', 'GdQJKNqz2WM', 'wFrTIoX0b5k'] },
-  preIntermediate: { name: 'Pre-Intermediate', videos: ['wFrTIoX0b5k', 'XxTM0GTH0eg', 'DXcRIN02c6o', 'itAluiHdH6w'] },
+  preIntermediate: { name: 'Pre-Intermediate', videos: ['G5MWhdlkQwc', 'XxTM0GTH0eg', 'DXcRIN02c6o', 'itAluiHdH6w'] },
   upperIntermediate: { name: 'Upper-Intermediate', videos: ['fVVT0cOln2Q', 'EVts3Ui_0AI'] },
   advanced: { name: 'Advanced', videos: ['yePLuwL3FbM', 'rtufWBLOXgw'] },
 };
