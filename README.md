@@ -1,6 +1,6 @@
 # Mobile app for learning English built with React Native 
 
-<img width="597" height="1280" alt="photo_2026-12-24_23-32-59" src="https://github.com/user-attachments/assets/3765a8b4-028d-49ca-abb8-830afbf00578" />
+<img width="250" alt="Let's Learn English" src="https://github.com/user-attachments/assets/3765a8b4-028d-49ca-abb8-830afbf00578" />
 
 First get the repo on your machine:
 
