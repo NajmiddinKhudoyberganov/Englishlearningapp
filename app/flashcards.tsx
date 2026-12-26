@@ -3,6 +3,7 @@ import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../components/progress';
 import { useTheme } from '../components/theme';
+import { useStreak } from '../components/streak';
 import { shuffle, speak } from '../components/utils';
 import { words } from '../components/words';
 import { LevelScreen } from '../components/levels';
@@ -39,6 +40,7 @@ function Groups({ level }: { level: string | null }) {
 function Deck({ pool }: { pool: typeof words }) {
   const { c } = useTheme();
   const { known, markWord } = useProgress();
+  const { record } = useStreak();
   const [deck, setDeck] = useState(() => shuffle(pool));
   const [index, setIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
@@ -46,6 +48,7 @@ function Deck({ pool }: { pool: typeof words }) {
 
   const answer = (isKnown: boolean) => {
     markWord(card.id, isKnown);
+    record();
     setFlipped(false);
     setIndex((i) => i + 1);
   };

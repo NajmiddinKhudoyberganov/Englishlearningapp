@@ -2,8 +2,12 @@ import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-
 import { router } from 'expo-router';
 import { useProgress } from '../../components/progress';
 import { useTheme } from '../../components/theme';
+import { useStreak } from '../../components/streak';
 import { useStored } from '../../components/storage';
 import { words } from '../../components/words';
+import { articles } from '../../components/articles';
+
+const NONE: string[] = [];
 
 const levels = [
   ['beginner', 'Beginner'],
@@ -17,6 +21,9 @@ export default function ProfileScreen() {
   const { c } = useTheme();
   const { known, favorites, best } = useProgress();
   const [name, setName] = useStored('userName', '');
+  const [read] = useStored('readArticles', NONE);
+  const { days } = useStreak();
+  const readCount = articles.filter((a) => read.includes(a.title)).length;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
 
   const knownIds = new Set(known);
@@ -41,6 +48,22 @@ export default function ProfileScreen() {
           maxLength={40}
           style={[styles.name, { color: c.text, alignSelf: 'stretch' }]}
         />
+      </View>
+
+      <View style={[styles.card, { backgroundColor: c.card }]}>
+        <Text style={{ color: c.muted }}>Kunlik ketma-ketlik</Text>
+        <Text style={[styles.big, { color: c.text }]}>🔥 {days} kun</Text>
+      </View>
+
+      <View style={[styles.card, { backgroundColor: c.card }]}>
+        <Text style={{ color: c.muted }}>O'qilgan maqolalar</Text>
+        <Text style={[styles.big, { color: c.text }]}>
+          {readCount}
+          <Text style={[styles.total, { color: c.muted }]}> / {articles.length}</Text>
+        </Text>
+        <View style={[styles.track, { backgroundColor: c.bg }]}>
+          <View style={[styles.fill, { backgroundColor: c.primary, width: `${(readCount / (articles.length || 1)) * 100}%` }]} />
+        </View>
       </View>
 
       <View style={[styles.card, { backgroundColor: c.card }]}>
