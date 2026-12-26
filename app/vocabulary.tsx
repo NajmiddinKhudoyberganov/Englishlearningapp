@@ -6,6 +6,7 @@ import { fetchWordDefinition } from '../utils/api';
 import { DictionaryEntry } from '../components/types';
 import { useProgress } from '../components/progress';
 import { useTheme } from '../components/theme';
+import { useStored } from '../components/storage';
 import { speak } from '../components/utils';
 import { words } from '../components/words';
 import dictionary from '../components/dictionary.json';
@@ -17,6 +18,8 @@ const levelKeys = ['beginner', 'elementary', 'preIntermediate', 'upperIntermedia
 const levelNames = ['Beginner', 'Elementary', 'Pre-Int', 'Upper-Int', 'Advanced'];
 
 const GROUP_SIZE = 30;
+const SEEN_GOAL = 20; // shuncha so'z ekranda ko'rinsa, unit "ko'rildi" bo'ladi
+const NONE: string[] = [];
 
 // Turli apostroflarni bir xil hisoblaydi: o‘ = o'
 const normalize = (s: string) => s.toLowerCase().replace(/[‘’ʻʼ`]/g, "'").trim();
@@ -47,6 +50,18 @@ export default function Vocabulary() {
   const listRef = useRef<FlatList>(null);
   const [missing, setMissing] = useState('');
   const [group, setGroup] = useState<number | null>(null);
+  const [seenUnits, setSeenUnits] = useStored('seenUnits', NONE);
+  const viewing = useRef({ unit: '', total: 0, ids: new Set<string>() });
+  // FlatList bu funksiyani almashtirishga ruxsat bermaydi, shuning uchun ref ichida turadi
+  const onViewable = useRef(({ viewableItems }: { viewableItems: { key: string }[] }) => {
+    const v = viewing.current;
+    if (!v.unit) return;
+    viewableItems.forEach((item) => v.ids.add(item.key));
+    if (v.ids.size >= Math.min(SEEN_GOAL, v.total)) {
+      const unit = v.unit;
+      setSeenUnits((prev) => (prev.includes(unit) ? prev : [...prev, unit]));
+    }
+  }).current;
 
   const q = normalize(query);
   const list = allWords.filter(
@@ -59,6 +74,8 @@ export default function Vocabulary() {
   const grouped = !!level && !q && !onlyFavorites;
   const groupCount = Math.ceil(list.length / GROUP_SIZE);
   const shown = grouped && group !== null ? list.slice(group * GROUP_SIZE, (group + 1) * GROUP_SIZE) : list;
+  const unit = grouped && group !== null ? `${level}-${group}` : '';
+  if (viewing.current.unit !== unit) viewing.current = { unit, total: shown.length, ids: new Set() };
   const online = found && found.query === q ? found.entry : null;
   // Internetdan topilmasa, ilova ichidagi ta'rif ko'rsatiladi
   const offline = (definitions as Record<string, string[][]>)[q];
@@ -134,7 +151,9 @@ export default function Vocabulary() {
               onPress={() => setGroup(item)}
               style={[styles.tile, { backgroundColor: c.card, borderColor: c.border }]}
             >
-              <Text style={[styles.english, { color: c.primary }]}>{item + 1}-guruh</Text>
+              <Text style={[styles.english, { color: c.primary }]}>
+                Unit {item + 1}{seenUnits.includes(`${level}-${item}`) ? ' ✓' : ''}
+              </Text>
               <Text style={{ color: c.muted, fontSize: 12 }}>
                 {item * GROUP_SIZE + 1}–{Math.min((item + 1) * GROUP_SIZE, list.length)}
               </Text>
@@ -147,9 +166,11 @@ export default function Vocabulary() {
             <View style={styles.groupBar}>
               <Pressable onPress={() => setGroup(null)} hitSlop={8} style={styles.wordRow}>
                 <Ionicons name="chevron-back" size={20} color={c.primary} />
-                <Text style={{ color: c.primary }}>Guruhlar</Text>
+                <Text style={{ color: c.primary }}>Unitlar</Text>
               </Pressable>
-              <Text style={{ color: c.text, fontWeight: 'bold' }}>{group + 1}-guruh</Text>
+              <Text style={{ color: c.text, fontWeight: 'bold' }}>
+                Unit {group + 1}{seenUnits.includes(unit) ? ' ✓' : ''}
+              </Text>
               <Pressable
                 disabled={group === groupCount - 1}
                 onPress={() => setGroup(group + 1)}
@@ -165,6 +186,7 @@ export default function Vocabulary() {
             ref={listRef}
             key={`words-${group}`}
             data={shown}
+            onViewableItemsChanged={onViewable}
             keyExtractor={(item) => item.id}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={styles.list}
