@@ -11,7 +11,7 @@ const NO_RESULTS: Record<string, string> = {};
 const SIZE = 20;
 
 // Quiz va flashcarddagi barcha bo'lim tugmalari ("Hammasi" va har bir daraja)
-const tests = [null, 'beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'].flatMap((level) => {
+const tests = ['beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'].flatMap((level) => {
   const pool = words.filter((w) => !level || w.level === level);
   return Array.from({ length: Math.ceil(pool.length / SIZE) }, (_, g) => ({
     key: `${level ?? 'all'}-${g}`,
