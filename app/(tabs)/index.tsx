@@ -8,6 +8,7 @@ const menu = [
   { href: '/vocabulary', icon: 'book', label: 'Vocabulary' },
   { href: '/flashcards', icon: 'albums', label: 'Flashcards' },
   { href: '/quiz', icon: 'help-circle', label: 'Quiz' },
+  { href: '/articles', icon: 'newspaper', label: 'Articles' },
 ] as const;
 
 export default function HomeScreen() {

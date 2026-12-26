@@ -21,6 +21,7 @@ export default function RootLayout() {
         <Stack.Screen name="vocabulary" options={{ title: 'Vocabulary' }} />
         <Stack.Screen name="flashcards" options={{ title: 'Flashcards' }} />
         <Stack.Screen name="quiz" options={{ title: 'Quiz' }} />
+        <Stack.Screen name="articles" options={{ title: 'Articles' }} />
       </Stack>
     </>
   );
