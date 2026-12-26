@@ -1,7 +1,7 @@
 # Mobile app for learning English built with React Native 
 
 <p>
- <img width="250" alt="photo_2026-12-27_01-19-36" src="https://github.com/user-attachments/assets/8b94073a-fd64-42b3-af99-fc3fa58fdc0e" />
+ <img width="247" alt="photo_2026-12-27_01-19-36" src="https://github.com/user-attachments/assets/8b94073a-fd64-42b3-af99-fc3fa58fdc0e" />
  <img width="250" alt="Video Lessons" src="https://github.com/user-attachments/assets/44c5ef37-ead5-43ac-9003-711e66ec449f" />
 </p>
 
