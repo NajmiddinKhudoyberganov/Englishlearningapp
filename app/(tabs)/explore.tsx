@@ -2,12 +2,22 @@ import { View, Text, StyleSheet, Pressable, ScrollView, TextInput } from 'react-
 import { router } from 'expo-router';
 import { useProgress } from '../../components/progress';
 import { useTheme } from '../../components/theme';
-import { useStreak } from '../../components/streak';
 import { useStored } from '../../components/storage';
 import { words } from '../../components/words';
 import { articles } from '../../components/articles';
 
 const NONE: string[] = [];
+const NO_RESULTS: Record<string, string> = {};
+const SIZE = 20;
+
+// Quiz va flashcarddagi barcha bo'lim tugmalari ("Hammasi" va har bir daraja)
+const tests = [null, 'beginner', 'elementary', 'preIntermediate', 'upperIntermediate', 'advanced'].flatMap((level) => {
+  const pool = words.filter((w) => !level || w.level === level);
+  return Array.from({ length: Math.ceil(pool.length / SIZE) }, (_, g) => ({
+    key: `${level ?? 'all'}-${g}`,
+    ids: pool.slice(g * SIZE, (g + 1) * SIZE).map((w) => w.id),
+  }));
+});
 
 const levels = [
   ['beginner', 'Beginner'],
@@ -19,14 +29,16 @@ const levels = [
 
 export default function ProfileScreen() {
   const { c } = useTheme();
-  const { known, favorites, best } = useProgress();
+  const { known, favorites } = useProgress();
   const [name, setName] = useStored('userName', '');
-  const [read] = useStored('readArticles', NONE);
-  const { days } = useStreak();
-  const readCount = articles.filter((a) => read.includes(a.title)).length;
   const initials = name.trim().split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
 
+  const [read] = useStored('readArticles', NONE);
+  const [results] = useStored('quizResults', NO_RESULTS);
   const knownIds = new Set(known);
+  const quizDone = tests.filter((t) => results[t.key]).length;
+  const cardsDone = tests.filter((t) => t.ids.every((id) => knownIds.has(id))).length;
+  const readCount = articles.filter((a) => read.includes(a.title)).length;
   const learned = words.filter((w) => knownIds.has(w.id));
   const total = words.length;
   const ratio = total ? learned.length / total : 0;
@@ -48,22 +60,6 @@ export default function ProfileScreen() {
           maxLength={40}
           style={[styles.name, { color: c.text, alignSelf: 'stretch' }]}
         />
-      </View>
-
-      <View style={[styles.card, { backgroundColor: c.card }]}>
-        <Text style={{ color: c.muted }}>Kunlik ketma-ketlik</Text>
-        <Text style={[styles.big, { color: c.text }]}>🔥 {days} kun</Text>
-      </View>
-
-      <View style={[styles.card, { backgroundColor: c.card }]}>
-        <Text style={{ color: c.muted }}>O'qilgan maqolalar</Text>
-        <Text style={[styles.big, { color: c.text }]}>
-          {readCount}
-          <Text style={[styles.total, { color: c.muted }]}> / {articles.length}</Text>
-        </Text>
-        <View style={[styles.track, { backgroundColor: c.bg }]}>
-          <View style={[styles.fill, { backgroundColor: c.primary, width: `${(readCount / (articles.length || 1)) * 100}%` }]} />
-        </View>
       </View>
 
       <View style={[styles.card, { backgroundColor: c.card }]}>
@@ -108,11 +104,23 @@ export default function ProfileScreen() {
           <Text style={[styles.number, { color: c.text }]}>{favorites.length}</Text>
           <Text style={{ color: c.muted }}>Sevimli so'zlar ›</Text>
         </Pressable>
-        <View style={[styles.card, styles.half, { backgroundColor: c.card }]}>
-          <Text style={[styles.number, { color: c.text }]}>{best}%</Text>
-          <Text style={{ color: c.muted }}>Eng yaxshi test</Text>
-        </View>
       </View>
+
+      {([
+        ['Tugatilgan quizlar', quizDone, tests.length],
+        ['Tugatilgan flashcard bo\'limlari', cardsDone, tests.length],
+        ['O\'qilgan maqolalar', readCount, articles.length],
+      ] as const).map(([title, done, all]) => (
+        <View key={title} style={[styles.card, { backgroundColor: c.card }]}>
+          <View style={styles.levelLine}>
+            <Text style={{ color: c.text }}>{title}</Text>
+            <Text style={{ color: c.muted }}>{done} / {all}</Text>
+          </View>
+          <View style={[styles.track, { backgroundColor: c.bg }]}>
+            <View style={[styles.fill, { backgroundColor: c.primary, width: `${(done / (all || 1)) * 100}%` }]} />
+          </View>
+        </View>
+      ))}
     </ScrollView>
   );
 }

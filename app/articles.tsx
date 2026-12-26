@@ -4,7 +4,6 @@ import { WebView } from 'react-native-webview';
 import { articles } from '../components/articles';
 import { useStored } from '../components/storage';
 import { useTheme } from '../components/theme';
-import { useStreak } from '../components/streak';
 
 const NONE: string[] = [];
 
@@ -14,12 +13,8 @@ export default function Articles() {
 
   const [read, setRead] = useStored('readArticles', NONE);
 
-  const { record } = useStreak();
-
-  const toggle = (title: string) => {
-    if (!read.includes(title)) record();
+  const toggle = (title: string) =>
     setRead((prev) => (prev.includes(title) ? prev.filter((t) => t !== title) : [...prev, title]));
-  };
 
   if (open !== null) {
     const { title } = articles[open];

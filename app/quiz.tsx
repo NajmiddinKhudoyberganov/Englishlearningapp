@@ -3,7 +3,6 @@ import { View, Text, Pressable, StyleSheet, ScrollView } from 'react-native';
 import { useProgress } from '../components/progress';
 import { useStored } from '../components/storage';
 import { useTheme } from '../components/theme';
-import { useStreak } from '../components/streak';
 import { shuffle } from '../components/utils';
 import { words } from '../components/words';
 import { LevelScreen } from '../components/levels';
@@ -29,8 +28,7 @@ export default function Quiz() {
 
 function Game({ level }: { level: string | null }) {
   const { c } = useTheme();
-  const { best, saveScore } = useProgress();
-  const { record } = useStreak();
+  const { saveScore } = useProgress();
   const [questions, setQuestions] = useState(() => makeQuestions(level, 0));
   const [group, setGroup] = useState(0);
   const [index, setIndex] = useState(0);
@@ -46,7 +44,6 @@ function Game({ level }: { level: string | null }) {
   const pick = (id: string) => {
     if (picked) return;
     setPicked(id);
-    record();
     if (id === question.word.id) {
       setScore((s) => s + 1);
       setStreak((s) => s + 1);
@@ -90,11 +87,10 @@ function Game({ level }: { level: string | null }) {
     return (
       <View style={[styles.done, { backgroundColor: c.bg }]}>
         <Text style={[styles.title, { color: c.text }]}>Natija: {score} / {total}</Text>
-        <Text style={{ color: c.muted, marginBottom: 24 }}>Eng yaxshi natija: {best}%</Text>
         <Pressable onPress={() => restart()} style={[styles.next, { backgroundColor: c.primary }]}>
           <Text style={styles.nextText}>Yana bir marta</Text>
         </Pressable>
-        <View style={{ alignSelf: 'stretch' }}>{groups}</View>
+        <View style={{ alignSelf: 'stretch', marginTop: 16 }}>{groups}</View>
       </View>
     );
   }
