@@ -23,10 +23,15 @@ function Groups({ level }: { level: string | null }) {
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <ScrollView nestedScrollEnabled style={styles.groups} contentContainerStyle={styles.grid}>
         {Array.from({ length: Math.ceil(all.length / SIZE) }, (_, g) => {
-          const done = all.slice(g * SIZE, (g + 1) * SIZE).every((w) => known.includes(w.id));
+          const part = all.slice(g * SIZE, (g + 1) * SIZE);
+          const learned = part.filter((w) => known.includes(w.id)).length;
+          const done = learned === part.length;
           return (
             <Pressable key={g} onPress={() => setGroup(g)} style={[styles.group, { backgroundColor: g === group ? c.primary : c.card }]}>
               <Text style={{ color: g === group ? '#fff' : c.text }}>{g + 1}{done ? ' ✓' : ''}</Text>
+              {learned > 0 && (
+                <Text style={{ color: g === group ? '#fff' : c.muted, fontSize: 11 }}>{learned}/{part.length}</Text>
+              )}
             </Pressable>
           );
         })}
@@ -102,7 +107,7 @@ function Deck({ pool }: { pool: typeof words }) {
 const styles = StyleSheet.create({
   groups: { flexGrow: 0, alignSelf: 'stretch', maxHeight: 120, marginVertical: 8 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, paddingHorizontal: 8 },
-  group: { width: 52, height: 40, borderRadius: 10, borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
+  group: { width: 52, height: 44, borderRadius: 10, borderWidth: 0, alignItems: 'center', justifyContent: 'center' },
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
   card: { alignSelf: 'stretch', minHeight: 240, borderRadius: 20, alignItems: 'center', justifyContent: 'center', padding: 24, marginVertical: 20 },
   big: { fontSize: 28, fontWeight: 'bold', textAlign: 'center' },
